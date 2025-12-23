@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Heart, MessageCircle, Share2, Bookmark } from "lucide-react";
 
 const posts = [
   {
@@ -36,6 +37,7 @@ const posts = [
 export default function DashboardPage() {
   return (
     <div className="max-w-2xl mx-auto">
+      {/* Post Creation Card */}
       <Card className="mb-6">
         <CardHeader>
           <div className="flex items-start gap-4">
@@ -44,7 +46,7 @@ export default function DashboardPage() {
               <AvatarFallback>ME</AvatarFallback>
             </Avatar>
             <div className="w-full">
-              <Textarea placeholder="What's on your mind?" className="mb-2" />
+              <Textarea placeholder="What's on your mind?" className="mb-2 bg-muted border-0 focus-visible:ring-1 focus-visible:ring-primary" />
               <div className="flex justify-end">
                 <Button>Post</Button>
               </div>
@@ -53,9 +55,10 @@ export default function DashboardPage() {
         </CardHeader>
       </Card>
 
+      {/* Posts Feed */}
       <div className="space-y-4">
         {posts.map(post => (
-          <Card key={post.id}>
+          <Card key={post.id} className="rounded-xl">
             <CardHeader>
               <div className="flex items-center gap-3">
                  <Avatar>
@@ -69,12 +72,26 @@ export default function DashboardPage() {
               </div>
             </CardHeader>
             <CardContent>
-              <p className="whitespace-pre-wrap">{post.content}</p>
+              <p className="whitespace-pre-wrap mb-4">{post.content}</p>
+              {/* Placeholder for image/video */}
             </CardContent>
-             <CardContent className="flex justify-between items-center text-muted-foreground">
-                <Button variant="ghost" size="sm">Like ({post.likes})</Button>
-                <Button variant="ghost" size="sm">Comment ({post.comments})</Button>
-                <Button variant="ghost" size="sm">Share</Button>
+             <CardContent className="flex justify-between items-center text-muted-foreground pt-2">
+                <div className="flex gap-4">
+                    <Button variant="ghost" size="sm" className="flex items-center gap-2 hover:text-red-500">
+                        <Heart size={18} />
+                        <span>{post.likes}</span>
+                    </Button>
+                    <Button variant="ghost" size="sm" className="flex items-center gap-2 hover:text-primary">
+                        <MessageCircle size={18} />
+                        <span>{post.comments}</span>
+                    </Button>
+                    <Button variant="ghost" size="sm" className="flex items-center gap-2 hover:text-primary">
+                        <Share2 size={18} />
+                    </Button>
+                </div>
+                 <Button variant="ghost" size="sm" className="flex items-center gap-2 hover:text-primary">
+                    <Bookmark size={18} />
+                </Button>
             </CardContent>
           </Card>
         ))}
