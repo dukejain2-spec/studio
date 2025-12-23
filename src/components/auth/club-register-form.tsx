@@ -10,7 +10,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { PasswordInput } from "./password-input";
 import { PasswordStrength } from "./password-strength";
 import { useToast } from "@/hooks/use-toast";
-import { registerClub } from "@/lib/actions";
 import { clubRegisterSchema } from "@/lib/schemas";
 import { CLUB_TYPES } from "@/lib/constants";
 import { Loader2, User, Mail, Building, Users } from "lucide-react";
@@ -22,6 +21,9 @@ interface ClubRegisterFormProps {
   onRegisterSuccess: (email: string) => void;
   onSwitchToLogin: () => void;
 }
+
+// Mock function to simulate network delay
+const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export function ClubRegisterForm({ onRegisterSuccess }: ClubRegisterFormProps) {
   const [password, setPassword] = useState("");
@@ -41,20 +43,14 @@ export function ClubRegisterForm({ onRegisterSuccess }: ClubRegisterFormProps) {
   const clubOrSport = watch("clubOrSport");
 
   const onSubmit = async (data: ClubRegisterFormValues) => {
-    const result = await registerClub(data);
-    if (result.success) {
-      toast({
+    await delay(1500);
+    console.log("Registering club/sport:", data);
+    
+    toast({
         title: "Registration Submitted",
-        description: result.message,
-      });
-      onRegisterSuccess(data.memberWebmail);
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Registration Failed",
-        description: result.error,
-      });
-    }
+        description: `OTP sent to ${data.memberWebmail}`,
+    });
+    onRegisterSuccess(data.memberWebmail);
   };
 
   return (

@@ -10,7 +10,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { PasswordInput } from "./password-input";
 import { PasswordStrength } from "./password-strength";
 import { useToast } from "@/hooks/use-toast";
-import { registerHouse } from "@/lib/actions";
 import { houseRegisterSchema } from "@/lib/schemas";
 import { HOUSES } from "@/lib/constants";
 import { Loader2, Mail, Building } from "lucide-react";
@@ -22,6 +21,9 @@ interface HouseRegisterFormProps {
   onRegisterSuccess: (email: string) => void;
   onSwitchToLogin: () => void;
 }
+
+// Mock function to simulate network delay
+const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export function HouseRegisterForm({ onRegisterSuccess }: HouseRegisterFormProps) {
   const [password, setPassword] = useState("");
@@ -38,20 +40,14 @@ export function HouseRegisterForm({ onRegisterSuccess }: HouseRegisterFormProps)
   const { formState: { isSubmitting } } = form;
 
   const onSubmit = async (data: HouseRegisterFormValues) => {
-    const result = await registerHouse(data);
-    if (result.success) {
-      toast({
+    await delay(1500);
+    console.log("Registering house:", data);
+    
+    toast({
         title: "Registration Submitted",
-        description: result.message,
-      });
-      onRegisterSuccess(data.memberWebmail);
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Registration Failed",
-        description: result.error,
-      });
-    }
+        description: `OTP sent to ${data.memberWebmail}`,
+    });
+    onRegisterSuccess(data.memberWebmail);
   };
 
   return (

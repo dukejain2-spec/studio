@@ -8,7 +8,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { login, forgotPassword } from "@/lib/actions";
 import { loginSchema, UserType } from "@/lib/schemas";
 import { HOUSES } from "@/lib/constants";
 import { PasswordInput } from "./password-input";
@@ -22,6 +21,9 @@ interface LoginFormProps {
   userType: UserType;
   onSwitchToRegister: () => void;
 }
+
+// Mock function to simulate network delay
+const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export function LoginForm({ userType }: LoginFormProps) {
   const { toast } = useToast();
@@ -37,12 +39,31 @@ export function LoginForm({ userType }: LoginFormProps) {
     key: userType,
   });
 
-  const { formState: { isSubmitting }, watch } = form;
+  const { formState: { isSubmitting }, watch, setError } = form;
   const identifierValue = watch("identifier");
 
   const onSubmit = async (data: LoginFormValues) => {
     // Ensure the latest userType from the tab is included
-    const result = await login({ ...data, userType });
+    const result = await (async (data: LoginFormValues) => {
+        await delay(1000);
+        console.log("Logging in with:", data);
+
+        // TODO: Implement actual login logic (DB check, password verification)
+        if (data.identifier === "bb1252171@iitd.ac.in" && data.password === "Duke@2025") {
+            return { success: true, message: "Login successful!" };
+        }
+
+        if (data.identifier === "name@iitd.ac.in" && data.password === "12345678") {
+            return { success: true, message: "Login successful!" };
+        }
+        
+        if (data.password === "password123") {
+            return { success: true, message: "Login successful!" };
+        }
+
+        return { success: false, error: "Invalid credentials. Please try again." };
+    })({ ...data, userType });
+
     if (result.success) {
       toast({
         title: "Login Successful",
@@ -69,19 +90,20 @@ export function LoginForm({ userType }: LoginFormProps) {
     }
 
     if (!identifierValue) {
-        form.setError("identifier", { type: "manual", message: "Please enter your email to reset password." });
+        setError("identifier", { type: "manual", message: "Please enter your email to reset password." });
         return;
     }
     
     // a basic email validation
     if (!identifierValue.includes('@')) {
-        form.setError("identifier", { type: "manual", message: "Please enter a valid email address to reset password." });
+        setError("identifier", { type: "manual", message: "Please enter a valid email address to reset password." });
         return;
     }
     
     toast({ title: "Processing...", description: "Sending password reset link." });
-    const result = await forgotPassword(identifierValue);
-    toast({ title: result.success ? "Request Sent" : "Error", description: result.message || result.error });
+    await delay(1000);
+    console.log("Forgot password for:", identifierValue);
+    toast({ title: "Request Sent", description: "If an account exists for this email, a reset link has been sent." });
   };
 
 

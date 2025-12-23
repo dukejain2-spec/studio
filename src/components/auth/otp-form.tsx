@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { verifyOtp } from "@/lib/actions";
 import { otpSchema } from "@/lib/schemas";
 import { Loader2 } from "lucide-react";
 
@@ -20,6 +19,10 @@ interface OtpFormProps {
   onOtpVerified: () => void;
   onBack: () => void;
 }
+
+// Mock function to simulate network delay
+const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
 
 export function OtpForm({ email, userType, onOtpVerified, onBack }: OtpFormProps) {
   const { toast } = useToast();
@@ -45,21 +48,33 @@ export function OtpForm({ email, userType, onOtpVerified, onBack }: OtpFormProps
   const { formState: { isSubmitting } } = form;
 
   const onSubmit = async (data: OtpFormValues) => {
-    const result = await verifyOtp(data);
-    if (result.success) {
-      toast({
-        title: "Verification Successful",
-        description: result.message,
-      });
-      onOtpVerified();
-    } else {
+    await delay(1000);
+    console.log("Verifying OTP:", data.otp);
+
+    if (data.otp === "000000") {
       toast({
         variant: "destructive",
         title: "Verification Failed",
-        description: result.error,
+        description: "Invalid or expired OTP.",
       });
-       form.setError("otp", { type: "manual", message: result.error });
+      form.setError("otp", { type: "manual", message: "Invalid or expired OTP." });
+      return;
     }
+    
+    // Special case for club/house registration
+    if (data.userType === 'club' || data.userType === 'house') {
+       toast({
+        title: "Verification Successful",
+        description: "Your account is pending admin approval.",
+      });
+    } else {
+        toast({
+            title: "Verification Successful",
+            description: "Account verified successfully! You can now log in.",
+        });
+    }
+
+    onOtpVerified();
   };
 
   const handleResendOtp = async () => {

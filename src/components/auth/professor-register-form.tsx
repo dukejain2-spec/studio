@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "./password-input";
 import { PasswordStrength } from "./password-strength";
 import { useToast } from "@/hooks/use-toast";
-import { registerProfessor } from "@/lib/actions";
 import { professorRegisterSchema } from "@/lib/schemas";
 import { Loader2, User, Mail } from "lucide-react";
 import { useState } from "react";
@@ -20,6 +19,9 @@ interface ProfessorRegisterFormProps {
   onRegisterSuccess: (email: string) => void;
   onSwitchToLogin: () => void;
 }
+
+// Mock function to simulate network delay
+const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export function ProfessorRegisterForm({ onRegisterSuccess }: ProfessorRegisterFormProps) {
   const [password, setPassword] = useState("");
@@ -36,20 +38,14 @@ export function ProfessorRegisterForm({ onRegisterSuccess }: ProfessorRegisterFo
   const { formState: { isSubmitting } } = form;
 
   const onSubmit = async (data: ProfessorRegisterFormValues) => {
-    const result = await registerProfessor(data);
-    if (result.success) {
-      toast({
+    await delay(1500);
+    console.log("Registering professor:", data);
+    
+    toast({
         title: "Registration Submitted",
-        description: result.message,
-      });
-      onRegisterSuccess(data.email);
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Registration Failed",
-        description: result.error,
-      });
-    }
+        description: `OTP sent to ${data.email}`,
+    });
+    onRegisterSuccess(data.email);
   };
 
   return (

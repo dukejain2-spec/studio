@@ -10,7 +10,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { PasswordInput } from "./password-input";
 import { PasswordStrength } from "./password-strength";
 import { useToast } from "@/hooks/use-toast";
-import { registerStudent, checkAnonymousHandle } from "@/lib/actions";
 import { studentRegisterSchema } from "@/lib/schemas";
 import { HOUSES } from "@/lib/constants";
 import { Loader2, User, Mail, Hash, Building, AtSign, Check, X } from "lucide-react";
@@ -23,6 +22,10 @@ interface StudentRegisterFormProps {
   onRegisterSuccess: (email: string) => void;
   onSwitchToLogin: () => void;
 }
+
+// Mock function to simulate network delay
+const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
 
 export function StudentRegisterForm({ onRegisterSuccess }: StudentRegisterFormProps) {
   const [password, setPassword] = useState("");
@@ -54,7 +57,12 @@ export function StudentRegisterForm({ onRegisterSuccess }: StudentRegisterFormPr
     }
     setIsHandleLoading(true);
     try {
-      const { available } = await checkAnonymousHandle(handleToCheck);
+        await delay(500);
+        console.log("Checking handle:", handleToCheck);
+
+        const unavailableHandles = ["admin", "root", "test", "user", "anonymous"];
+        const available = !unavailableHandles.includes(handleToCheck.toLowerCase());
+
       setIsHandleAvailable(available);
       if (!available) {
         form.setError("anonymousHandle", { type: "manual", message: "This handle is already taken." });
@@ -77,21 +85,24 @@ export function StudentRegisterForm({ onRegisterSuccess }: StudentRegisterFormPr
         form.setError("anonymousHandle", { type: "manual", message: "This handle is already taken. Please choose another." });
         return;
     }
+    
+    await delay(1500);
+    console.log("Registering student:", data);
 
-    const result = await registerStudent(data);
-    if (result.success) {
-      toast({
-        title: "Registration Submitted",
-        description: result.message,
-      });
-      onRegisterSuccess(data.email);
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Registration Failed",
-        description: result.error,
-      });
+    if (data.email.includes("fail")) {
+        toast({
+            variant: "destructive",
+            title: "Registration Failed",
+            description: "This email address is already in use.",
+        });
+        return;
     }
+
+    toast({
+        title: "Registration Submitted",
+        description: `OTP sent to ${data.email}`,
+    });
+    onRegisterSuccess(data.email);
   };
 
   return (
