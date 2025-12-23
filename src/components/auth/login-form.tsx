@@ -14,6 +14,7 @@ import { HOUSES } from "@/lib/constants";
 import { PasswordInput } from "./password-input";
 import { Loader2, Mail, Hash, Building, Users } from "lucide-react";
 import React from "react";
+import { useRouter } from "next/navigation";
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
@@ -24,6 +25,7 @@ interface LoginFormProps {
 
 export function LoginForm({ userType }: LoginFormProps) {
   const { toast } = useToast();
+  const router = useRouter();
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -44,9 +46,9 @@ export function LoginForm({ userType }: LoginFormProps) {
     if (result.success) {
       toast({
         title: "Login Successful",
-        description: "Redirecting...",
+        description: "Redirecting to your dashboard...",
       });
-      // TODO: Handle redirection
+      router.push("/dashboard");
     } else {
       toast({
         variant: "destructive",
