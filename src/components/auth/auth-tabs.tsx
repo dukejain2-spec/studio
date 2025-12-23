@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -30,6 +30,11 @@ export function AuthTabs() {
   const [userCategory, setUserCategory] = useState<UserCategory>("student_professor");
   const [otpTarget, setOtpTarget] = useState({ email: "", userType: "" as "student" | "professor" | "club" | "house" });
   const [showProfessorRegister, setShowProfessorRegister] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const handleTabChange = (value: string) => {
     setUserCategory(value as UserCategory);
@@ -75,7 +80,6 @@ export function AuthTabs() {
     }
   };
 
-
   const getTitle = () => {
     if (mode === 'otp') return "Verify Your Email";
     if (mode.startsWith('register')) {
@@ -88,19 +92,33 @@ export function AuthTabs() {
     return "Welcome Back";
   }
 
-  const getDescription = () => {
-    if (mode === 'otp') return `Enter the 6-digit code sent to ${otpTarget.email}`;
-    if (mode.startsWith('register')) {
-        return <>Already have an account? <button onClick={() => setMode('login')} className="font-semibold text-primary hover:underline">Log In</button></>
-    }
-     return <>Don't have an account? <button onClick={handleSwitchToRegister} className="font-semibold text-primary hover:underline">Register</button></>
-  }
-
   return (
     <Card>
       <CardHeader className="text-center">
         <CardTitle className="text-2xl font-bold">{getTitle()}</CardTitle>
-        <CardDescription>{getDescription()}</CardDescription>
+        <CardDescription>
+          {isClient && (
+            <>
+              {mode === 'otp' ? (
+                `Enter the 6-digit code sent to ${otpTarget.email}`
+              ) : mode.startsWith('register') ? (
+                <>
+                  Already have an account?{' '}
+                  <button onClick={() => setMode('login')} className="font-semibold text-primary hover:underline">
+                    Log In
+                  </button>
+                </>
+              ) : (
+                <>
+                  Don't have an account?{' '}
+                  <button onClick={handleSwitchToRegister} className="font-semibold text-primary hover:underline">
+                    Register
+                  </button>
+                </>
+              )}
+            </>
+          )}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         {mode !== "otp" && (
